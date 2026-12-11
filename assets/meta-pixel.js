@@ -11,7 +11,7 @@
  * Použitie v stránke: window.mpTrack('AddToCart', { value: 9, currency: 'EUR' })
  */
 (function () {
-  var META_PIXEL_ID = '';
+  var META_PIXEL_ID = '3130502643963030';
 
   var CONSENT_KEY = 'pi_cookie_consent'; // 'granted' | 'denied'
   var queue = [];
