@@ -594,6 +594,7 @@
     .footer-grid{grid-template-columns:1fr;gap:26px;}
   }
 </style>
+<script src="/assets/meta-pixel.js"></script>
 </head>
 <body>
 
@@ -3512,6 +3513,18 @@ Kompletný súbor materiálov na privítanie detí v škôlke a ich prvé dni.
     else cart.push(Object.assign({qty:1}, item));
     saveCart(cart);
     updateCartCount();
+    if (window.mpTrack) window.mpTrack('AddToCart', {
+      content_ids: [item.key], content_name: item.name, content_type: 'product',
+      value: parsePrice(item.price), currency: 'EUR'
+    });
+  }
+  function trackCart(event, opts){
+    if (!window.mpTrack || !cart.length) return;
+    window.mpTrack(event, {
+      content_ids: cart.map(it => it.key), content_type: 'product',
+      num_items: cart.reduce((n, it) => n + it.qty, 0),
+      value: Math.round(cartTotal() * 100) / 100, currency: 'EUR'
+    }, opts);
   }
   function removeFromCart(key){
     cart = cart.filter(it => it.key !== key);
@@ -3723,7 +3736,7 @@ Kompletný súbor materiálov na privítanie detí v škôlke a ich prvé dni.
     if (minusBtn) { changeQty(minusBtn.dataset.qtyMinus, -1); renderCartModal(); return; }
     const plusBtn = e.target.closest('[data-qty-plus]');
     if (plusBtn) { changeQty(plusBtn.dataset.qtyPlus, 1); renderCartModal(); return; }
-    if (e.target.id === 'goCheckoutBtn') { checkoutView = 'checkout'; renderCartModal(); return; }
+    if (e.target.id === 'goCheckoutBtn') { trackCart('InitiateCheckout'); checkoutView = 'checkout'; renderCartModal(); return; }
     if (e.target.id === 'continueShoppingBtn') { closeCart(); return; }
     if (e.target.id === 'backToCartBtn') { checkoutView = 'cart'; renderCartModal(); return; }
     if (e.target.id === 'closeDoneBtn') { checkoutView = 'cart'; cart = []; saveCart(cart); updateCartCount(); closeCart(); return; }
@@ -3800,6 +3813,7 @@ Kompletný súbor materiálov na privítanie detí v škôlke a ich prvé dni.
 
       lastOrderNumber = data.orderNumber || '';
       lastOrderError = '';
+      trackCart('Purchase', lastOrderNumber ? { eventID: 'order-' + lastOrderNumber } : undefined);
       cart = [];
       saveCart(cart);
       updateCartCount();
@@ -3821,6 +3835,7 @@ Kompletný súbor materiálov na privítanie detí v škôlke a ich prvé dni.
     const status = params.get('payment');
     if (!status) return;
     if (status === 'success') {
+      trackCart('Purchase');
       cart = [];
       saveCart(cart);
       updateCartCount();
